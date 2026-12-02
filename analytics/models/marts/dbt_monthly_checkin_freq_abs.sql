@@ -1,5 +1,5 @@
--- Histogram of shop visits per shopper in the last 4 complete weeks (Monday to Sunday),
--- split into members and co-shoppers. Includes potential shoppers who did not shop (0 visits).
+-- Histogram of shop check-ins per shopper in the last 4 complete weeks (Monday to Sunday),
+-- split into members and co-shoppers. Includes potential shoppers who did not shop (0 check-ins).
 {{ config(
     post_hook="ALTER TABLE {{ this }} ADD PRIMARY KEY (id)"
 ) }}
@@ -10,12 +10,12 @@ WITH period AS (
         (DATE_TRUNC('week', CURRENT_DATE) - INTERVAL '1 day')::DATE AS period_end
 ),
 
-visits AS (
-    -- Each access log row is one check-in, i.e. one visit.
-SELECT
+checkins AS (
+    -- Each access log row is one check-in.
+    SELECT
         a.shopper_type,
         a.shopper,
-        COUNT(*) AS visits
+        COUNT(*) AS checkins
     FROM {{ ref('stg_directus__access_log') }} AS a
     CROSS JOIN period AS p
     WHERE a.date BETWEEN p.period_start AND p.period_end
@@ -49,42 +49,42 @@ eligible_coshoppers AS (
 
 shoppers AS (
     -- Eligible shoppers plus everyone who shopped, so the 1+ buckets match the access log.
-    SELECT 'member' AS shopper_type, id::TEXT AS shopper FROM eligible_members
+    SELECT 'Mitglied' AS shopper_type, id::TEXT AS shopper FROM eligible_members
     UNION
-    SELECT 'coshopper', id::TEXT FROM eligible_coshoppers
+    SELECT 'MiteinkäuferIn', id::TEXT FROM eligible_coshoppers
     UNION
-    SELECT shopper_type, shopper FROM visits
+    SELECT shopper_type, shopper FROM checkins
 ),
 
 counts AS (
     SELECT
         s.shopper_type,
         -- 10 means 10 or more
-        LEAST(COALESCE(v.visits, 0), 10) AS visit_count,
+        LEAST(COALESCE(ch.checkins, 0), 10) AS checkin_count,
         COUNT(*) AS shopper_count
     FROM shoppers AS s
-    LEFT JOIN visits AS v
-        ON v.shopper_type = s.shopper_type
-        AND v.shopper = s.shopper
+    LEFT JOIN checkins AS ch
+        ON ch.shopper_type = s.shopper_type
+        AND ch.shopper = s.shopper
     GROUP BY 1, 2
 ),
 
 grid AS (
     -- Every shopper type and bucket, so empty bars are present as 0.
-    SELECT t.shopper_type, b.visit_count
-    FROM (VALUES ('member'), ('coshopper')) AS t (shopper_type)
-    CROSS JOIN GENERATE_SERIES(0, 10) AS b (visit_count)
+    SELECT t.shopper_type, b.checkin_count
+    FROM (VALUES ('Mitglied'), ('MiteinkäuferIn')) AS t (shopper_type)
+    CROSS JOIN GENERATE_SERIES(0, 10) AS b (checkin_count)
 )
 
 SELECT
-    g.shopper_type || '_' || g.visit_count AS id,
+    g.shopper_type || '_' || g.checkin_count AS id,
     p.period_start,
     g.shopper_type,
-    g.visit_count,
+    g.checkin_count,
     -- defaults to BIGINT which is not supported by aggregations in directus insights
     COALESCE(c.shopper_count, 0)::INTEGER AS shopper_count
 FROM grid AS g
 CROSS JOIN period AS p
 LEFT JOIN counts AS c
     ON c.shopper_type = g.shopper_type
-    AND c.visit_count = g.visit_count
+    AND c.checkin_count = g.checkin_count

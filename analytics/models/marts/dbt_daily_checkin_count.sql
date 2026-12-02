@@ -1,14 +1,17 @@
--- Number of shop check-ins per week, split into members and co-shoppers.
+-- Number of shop check-ins per open day, split into members and co-shoppers.
+-- Only days with check-ins of a shopper type have a row for that type.
 {{ config(
     post_hook="ALTER TABLE {{ this }} ADD PRIMARY KEY (id)"
 ) }}
 
 SELECT
-    week::TEXT || '_' || shopper_type AS id,
+    date::TEXT || '_' || shopper_type AS id,
+    date,
     week,
+    month,
     shopper_type,
     -- defaults to BIGINT which is not supported by aggregations in directus insights
     -- setting aggregation is required for valid graphql query in line chart
-    COUNT(*)::INTEGER AS access_count
+    COUNT(*)::INTEGER AS checkin_count
 FROM {{ ref('stg_directus__access_log') }}
-GROUP BY week, shopper_type
+GROUP BY date, week, month, shopper_type

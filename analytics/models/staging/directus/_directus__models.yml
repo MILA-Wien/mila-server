@@ -241,8 +241,9 @@ models:
   - name: stg_directus__access_log
     description: >
       Shop check-ins at the reception, one row per member or co-shopper and day.
-      Limited to roughly the last 6 months (starting on a Monday so the first
-      week is complete).
+      Limited to the last 12 complete months plus the current month (starting
+      on the first of a month). Days with fewer than 10 check-ins count as
+      closed and are left out.
     columns:
       - name: id
         description: Check-in ID.
@@ -272,15 +273,19 @@ models:
         description: First day (Monday) of the week of the check-in.
         data_tests:
           - not_null
+      - name: month
+        description: First day of the month of the check-in.
+        data_tests:
+          - not_null
       - name: shopper_type
         description: >
-          "member" if the member checked in with their own card,
-          "coshopper" if a co-shopper checked in on the membership.
+          "Mitglied" if the member checked in with their own card,
+          "MiteinkäuferIn" if a co-shopper checked in on the membership.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ["member", "coshopper"]
+                values: ["Mitglied", "MiteinkäuferIn"]
       - name: shopper
         description: >
           The person who checked in: the membership ID for members, the
