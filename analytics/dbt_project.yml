@@ -2,7 +2,7 @@
 # Name your project! Project names should contain only lowercase characters
 # and underscores. A good package name should reflect your organization's
 # name or the intended use of these models
-name: 'analytics'
+name: 'mila_analytics'
 version: '1.0.0'
 
 # This setting configures which "profile" dbt uses for this project.
@@ -29,7 +29,9 @@ clean-targets:         # directories to be removed by `dbt clean`
 # These settings can be overridden in the individual model files using the
 # `{{ config(...) }}` macro.
 models:
-  analytics:
+  mila_analytics:
+    # Staging is tables because views would block Directus from
+    # dropping or retyping the source columns they reference.
     staging:
       +materialized: table
     # Marts are written to the Directus schema so they can be added as collections.

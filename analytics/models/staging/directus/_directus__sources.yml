@@ -3,8 +3,11 @@ version: 2
 sources:
   - name: directus
     description: >
-      Directus database. dbt_user can read all tables (see setup/dbt_user.sql),
-      including personal data, so models should only select the columns they need.
+      Directus database. dbt_user can only read the tables listed here; when adding a
+      source, also grant access in setup/dbt_user.sql. Of directus_users it cannot read
+      the credential and IBAN columns (password, token, tfa_secret, auth_data, payments_account_iban).
+      It can still read personal data, so models should only select the columns they need
+      and return aggregates that do not identify individuals.
     schema: public
     tables:
       # Directus system tables
