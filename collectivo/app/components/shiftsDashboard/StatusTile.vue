@@ -153,4 +153,7 @@ de:
   "Shifts Overview": "Schichten Übersicht"
   "Register shift": "Schicht anmelden"
   "Submit holiday": "Urlaub eintragen"
+en:
+  # Needed despite being identical: vue-i18n does not interpolate missing keys.
+  "You are exempt from participation shifts until {date}.": "You are exempt from participation shifts until {date}."
 </i18n>
