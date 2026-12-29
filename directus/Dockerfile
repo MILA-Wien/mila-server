@@ -10,6 +10,6 @@ RUN sed -i 's/\r$//' /entrypoint.sh
 USER node
 
 # Install the directus-extension-sync
-RUN pnpm install --save directus-extension-sync
+RUN pnpm install --save directus-extension-sync@3.0.6
 
 

@@ -20,7 +20,8 @@ export default defineEventHandler(async (event) => {
 
   const directusSessionToken = cookie
     .split("directus_session_token=")[1]
-    .split(";")[0];
+    ?.split(";")[0];
+  if (!directusSessionToken) return;
 
   // Try to use cached user token
   const cachedTokenInfo = tokenCache.get(directusSessionToken);
