@@ -1,0 +1,249 @@
+version: 2
+
+models:
+  - name: dbt_daily_checkin_count
+    description: >
+      Number of shop check-ins per open day, one row per day and shopper type,
+      over the last 12 complete months plus the current month. Days with fewer than 10
+      check-ins count as closed and are left out.
+    columns:
+      - name: id
+        description: Date and shopper type, e.g. "2026-11-23_Mitglied". Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: date
+        description: Day of the check-ins.
+        data_tests:
+          - not_null
+      - name: week
+        description: First day (Monday) of the week of this day.
+        data_tests:
+          - not_null
+      - name: month
+        description: First day of the month of this day.
+        data_tests:
+          - not_null
+      - name: shopper_type
+        description: >
+          "Mitglied" if the member checked in with their own card,
+          "MiteinkäuferIn" if a co-shopper checked in on the membership.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Mitglied", "MiteinkäuferIn"]
+      - name: checkin_count
+        description: Number of check-ins on this day by this shopper type.
+
+  - name: dbt_weekly_avg_checkin_count
+    description: >
+      Average number of check-ins at the shop per open day in each calendar week.
+      One row per week and shopper type, for the last 12 weeks.
+    columns:
+      - name: id
+        description: Week and shopper type, e.g. "2026-11-23_Mitglied". Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: week
+        description: First day (Monday) of the week.
+        data_tests:
+          - not_null
+      - name: shopper_type
+        description: >
+          "Mitglied" if the member checked in with their own card,
+          "MiteinkäuferIn" if a co-shopper checked in on the membership.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Mitglied", "MiteinkäuferIn"]
+      - name: average_checkin_count
+        description: >
+          Average number of check-ins by this shopper type per open day in this
+          week, rounded to one decimal.
+
+  - name: dbt_weekly_unique_shoppers
+    description: >
+      Number of distinct members and co-shoppers who checked in at the shop
+      per calendar week. One row per week and shopper type, over the last 12 weeks.
+    columns:
+      - name: id
+        description: Week and shopper type, e.g. "2026-11-23_Mitglied". Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: week
+        description: First day (Monday) of the week.
+        data_tests:
+          - not_null
+      - name: shopper_type
+        description: >
+          "Mitglied" if the member checked in with their own card,
+          "MiteinkäuferIn" if a co-shopper checked in on the membership.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Mitglied", "MiteinkäuferIn"]
+      - name: unique_shopper_count
+        description: Number of distinct members or co-shoppers who checked in this week.
+
+  - name: dbt_monthly_avg_checkin_count
+    description: >
+      Average number of check-ins at the shop per open day in each calendar month.
+      One row per month and shopper type, over the last 12 complete months.
+    columns:
+      - name: id
+        description: Month and shopper type, e.g. "2026-11-01_Mitglied". Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: month
+        description: First day of the month.
+        data_tests:
+          - not_null
+      - name: shopper_type
+        description: >
+          "Mitglied" if the member checked in with their own card,
+          "MiteinkäuferIn" if a co-shopper checked in on the membership.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Mitglied", "MiteinkäuferIn"]
+      - name: average_checkin_count
+        description: >
+          Average number of check-ins by this shopper type per open day in this
+          month, rounded to one decimal.
+
+  - name: dbt_monthly_unique_shoppers
+    description: >
+      Number of distinct members and co-shoppers who checked in per calendar month.
+      One row per month and shopper type, over the last 12 complete months.
+    columns:
+      - name: id
+        description: Month and shopper type, e.g. "2026-11-01_Mitglied". Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: month
+        description: First day of the month.
+        data_tests:
+          - not_null
+      - name: shopper_type
+        description: >
+          "Mitglied" if the member checked in with their own card,
+          "MiteinkäuferIn" if a co-shopper checked in on the membership.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Mitglied", "MiteinkäuferIn"]
+      - name: unique_shopper_count
+        description: Number of distinct members or co-shoppers who checked in this month.
+
+  - name: dbt_weekdaily_checkin_count
+    description: >
+      Average number of check-ins at the shop per weekday and shopper type,
+      over the last 4 weeks. One row per weekday and shopper type.
+    columns:
+      - name: id
+        description: Weekday and shopper type, e.g. "1 Monday_Mitglied". Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: weekday
+        description: ISO weekday number, 1 (Monday) to 7 (Sunday), as an integer for chart axes.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
+      - name: weekday_name
+        description: ISO weekday number and English name, e.g. "1 Monday", so it sorts Monday first.
+        data_tests:
+          - not_null
+      - name: shopper_type
+        description: >
+          "Mitglied" if the member checked in with their own card,
+          "MiteinkäuferIn" if a co-shopper checked in on the membership.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Mitglied", "MiteinkäuferIn"]
+      - name: average_checkin_count
+        description: Average number of check-ins by this shopper type per open day with check-ins of this type on this weekday in the period, rounded to one decimal.
+
+  - name: dbt_monthly_checkin_freq_abs
+    description: >
+      Histogram of how often members and co-shoppers checked in in the last
+      4 complete weeks. One row per shopper type and number of check-ins.
+      Potential shoppers who did not shop are in the 0 bin:
+      active members (memberships_type "Aktiv") approved by the start
+      of the period and not ended or excluded before it, and the co-shoppers
+      of these members created by the start of the period. Anyone
+      who scanned their card is counted even if not eligible, e.g. frozen members.
+    columns:
+      - name: id
+        description: Shopper type and number of check-ins, e.g. "Mitglied_3". Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: period_start
+        description: First day (Monday) of the 4-week period.
+        data_tests:
+          - not_null
+      - name: shopper_type
+        description: >
+          "Mitglied" if the member checked in with their own card,
+          "MiteinkäuferIn" if a co-shopper checked in on the membership.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Mitglied", "MiteinkäuferIn"]
+      - name: checkin_count
+        description: Number of times the shopper checked in during the period (several check-ins on one day count separately), 10 means 10 or more.
+        data_tests:
+          - not_null
+      - name: shopper_count
+        description: Number of shoppers who checked in this many times.
+        data_tests:
+          - not_null
+
+  - name: dbt_monthly_checkin_freq_rel
+    description: >
+      Relative version of dbt_monthly_checkin_freq_abs with the share of shoppers per bin
+      within each shopper type instead of absolute counts.
+    columns:
+      - name: id
+        description: Shopper type and number of check-ins, e.g. "Mitglied_3". Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: period_start
+        description: First day (Monday) of the 4-week period.
+        data_tests:
+          - not_null
+      - name: shopper_type
+        description: >
+          "Mitglied" if the member checked in with their own card,
+          "MiteinkäuferIn" if a co-shopper checked in on the membership.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Mitglied", "MiteinkäuferIn"]
+      - name: checkin_count
+        description: Number of times the shopper checked in during the period, 10 means 10 or more.
+        data_tests:
+          - not_null
+      - name: shopper_share
+        description: >
+          Percent of all shoppers of this type who checked in this many times,
+          rounded to one decimal (the buckets of one type sum to about 100).
+          Null if the shopper type has no shoppers.

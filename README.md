@@ -25,6 +25,7 @@ The main components are:
 - **Collectivo**: web app built with the JavaScript framework [Nuxt](https://nuxt.com/) that uses [Vue.js](https://vuejs.org/) for the user interface.
 - [**Directus**](https://directus.com/): headless content management system (CMS) that provides the API and admin interface for the member database, containing user and membership, shifts, messages, and other data.
 - [**Keycloak**](https://www.keycloak.org/): identity provider that serves as single-sign on (SSO) using the OpenID Connect (OIDC) protocol.
+- [**dbt**](https://www.getdbt.com/): data build tool that transforms the Directus data into analytics tables.
 
 The diagram shows the local development setup from [`docker-compose.yml`](docker-compose.yml) with nodes representing Docker services and boxes [Docker Compose profiles](https://docs.docker.com/compose/how-tos/profiles/). Arrows point from the caller to the service it calls. In [`docker-compose.production.yml`](docker-compose.production.yml), habiDAT is additionally included but not Nextcloud which is externally hosted.
 
@@ -35,6 +36,7 @@ flowchart TD
     subgraph dev_profile["profile: dev"]
         directus["directus-dev"]
         directus_db[("directus-db-dev<br/>(PostGIS)")]
+        dbt[dbt]
     end
 
     subgraph keycloak_profile["profile: keycloak"]
@@ -56,6 +58,7 @@ flowchart TD
     nextcloud -->|"OIDC login with user_oidc"| keycloak
 
     directus -->|reads/writes| directus_db
+    dbt -->|"reads/writes"| directus_db
     keycloak -->|reads/writes| keycloak_db
     nextcloud -->|reads/writes| nextcloud_db
 ```
@@ -72,12 +75,14 @@ flowchart TD
   - `tests/`, `cypress/`: unit tests (Vitest) and end-to-end tests (Cypress)
 - `directus/`: Dockerfile/entrypoint for the Directus image
 - `directus-config/`: Directus schema/collections, synced via `directus-sync`
+- `analytics/`: dbt project with staging models and marts built from the Directus data
 - `keycloak/`: Keycloak Dockerfile, themes, realm import/export
 - `nextcloud/`: Keycloak integration notes for Nextcloud
 
 ## Local development setup
 
-By default, the setup runs with just Collectivo and Directus using the `dev` Docker Compose profile. Keycloak and Nextcloud can be enabled via additional profiles.
+By default, the setup runs with just Collectivo and Directus using the `dev` Docker Compose profile.
+Keycloak and Nextcloud can be enabled via additional profiles.
 
 ### Collectivo and Directus
 
@@ -174,6 +179,21 @@ For more details see the [Keycloak readme](keycloak/README.md).
 
 For setup of the integration with keycloak see the [Nextcloud readme](nextcloud/README.md).
 
+### dbt
+
+The `dbt` container is part of the `dev` profile.
+
+- Create the database user for dbt:
+  ```sh
+  docker exec -i directus-db psql -U directus -d directus < analytics/setup/dbt_user.sql
+  ```
+- Build the models and run the data tests:
+  ```sh
+  docker exec dbt dbt build
+  ```
+
+For details see the [analytics readme](analytics/README.md).
+
 ## Development
 
 ### Checks and Continuous Integration (CI)
@@ -202,6 +222,8 @@ Collectivo uses [directus-sync](https://github.com/tractr/directus-sync) to appl
   npx directus-sync push
   ```
   (credentials will be taken from .env)
+- Update the changed fields in the dbt [sources](analytics/models/staging/directus/_directus__sources.yml),
+  [staging models](analytics/models/staging/directus/_directus__models.yml), and [marts models](analytics/models/marts/_marts__models.yml).
 
 #### Troubleshooting
 
