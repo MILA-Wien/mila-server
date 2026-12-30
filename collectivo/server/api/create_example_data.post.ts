@@ -1474,12 +1474,12 @@ function buildFakePlan(n: number): FakePlan {
     if (allowed.length > 0) categoryAllowedByIdx.set(i, allowed);
   }
 
-  // About half the exempt members get a time-limited exemption, a few already past so the
-  // next cronjob run ends them (#237).
+  // About half the exempt members get a time-limited exemption (#237). None are already
+  // past: the validation on shifts_exempt_until rejects past dates, failing the whole seed.
   // Drawn last so the rng sequence of everything above is unchanged.
   const exemptUntilByIdx = userTypeByIdx.map((userType) =>
     userType === "exempt" && chance(0.5)
-      ? DateTime.now().plus({ days: randomInt(-3, 90) }).toISODate()
+      ? DateTime.now().plus({ days: randomInt(0, 90) }).toISODate()
       : null,
   );
 
