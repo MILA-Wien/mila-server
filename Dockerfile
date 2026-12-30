@@ -11,11 +11,10 @@ COPY package.json ./
 COPY collectivo/package.json ./collectivo/
 COPY pnpm-lock.yaml ./
 COPY pnpm-workspace.yaml ./
-COPY collectivo/.npmrc ./collectivo/.npmrc
 
 # Install dependencies using clean install for reproducibility
 ENV CYPRESS_INSTALL_BINARY=0
-RUN pnpm i
+RUN pnpm i --frozen-lockfile
 
 # Copy entire project to container
 COPY . .

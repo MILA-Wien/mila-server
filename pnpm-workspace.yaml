@@ -1,2 +1,12 @@
 packages:
   - "collectivo/"
+
+shamefullyHoist: true
+
+# Dependencies that may run install scripts. pnpm fails on any package not listed here.
+allowBuilds:
+  "@parcel/watcher": false
+  core-js: false
+  cypress: true
+  esbuild: true
+  vue-demi: true
