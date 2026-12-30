@@ -75,16 +75,12 @@ export default defineNuxtConfig({
   modules: ["@nuxt/ui", "@nuxtjs/i18n", "@nuxt/eslint"],
 
   i18n: {
-    lazy: true,
     strategy: "no_prefix",
     defaultLocale: "de",
     locales: [
       { code: "en", files: ["shifts/en.json", "forms/en.json"] }, //
       { code: "de", files: ["shifts/de.json", "forms/de.json"] }, //
     ],
-    bundle: {
-      optimizeTranslationDirective: false,
-    },
   },
 
   css: ["~/assets/css/main.css"],
