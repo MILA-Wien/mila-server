@@ -72,8 +72,8 @@ importers:
         specifier: ^1.6.1
         version: 1.7.1
       zod:
-        specifier: ^3.25.30
-        version: 3.25.76
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@nuxt/devtools':
         specifier: ^4.4.0
@@ -86,7 +86,7 @@ importers:
         version: 4.5.0(@nuxt/schema@4.7.1)(@oxc-project/types@0.164.0)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(h3@2.1.2(crossws@0.4.17(srvx@1.0.11)))(jiti@2.7.0)(mlly@1.8.2)(nuxt@4.7.1(31fea6a10cf3248318221a0c3c950e40))(oxc-parser@0.159.0)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6)(vitest@4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.4.6))(vue@3.5.48(typescript@5.9.3))
       '@nuxt/ui':
         specifier: ^3.3.5
-        version: 3.3.7(@babel/parser@7.29.21)(change-case@5.4.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(embla-carousel@8.6.0)(giget@3.3.2)(jiti@2.7.0)(magicast@0.5.5)(oxc-parser@0.159.0)(rolldown@1.6.0)(supports-color@8.1.1)(typescript@5.9.3)(vite@8.4.6)(vue@3.5.48(typescript@5.9.3))(yup@1.7.1)(zod@3.25.76)
+        version: 3.3.7(@babel/parser@7.29.21)(change-case@5.4.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(embla-carousel@8.6.0)(giget@3.3.2)(jiti@2.7.0)(magicast@0.5.5)(oxc-parser@0.159.0)(rolldown@1.6.0)(supports-color@8.1.1)(typescript@5.9.3)(vite@8.4.6)(vue@3.5.48(typescript@5.9.3))(yup@1.7.1)(zod@4.6.7)
       '@nuxtjs/i18n':
         specifier: ^10.8.0
         version: 10.8.0(@nuxt/schema@4.7.1)(@oxc-project/types@0.164.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(rolldown@1.6.0)(rollup@4.71.1)(supports-color@8.1.1)(vite@8.4.6)(vue@3.5.48(typescript@5.9.3))
@@ -6449,9 +6449,6 @@ packages:
     resolution: {integrity: sha512-dSvYKdvLsAHCDqPOhIwk/q5CvuWtTB3Dgpoe0uVEFjTzIOAmsQpprX25InCvrvJsirEbu1OHyy67n/kAj1Sw/w==}
     engines: {node: '>=18'}
 
-  zod@3.25.76:
-    resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
-
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -8097,7 +8094,7 @@ snapshots:
       - unloader
       - webpack
 
-  '@nuxt/ui@3.3.7(@babel/parser@7.29.21)(change-case@5.4.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(embla-carousel@8.6.0)(giget@3.3.2)(jiti@2.7.0)(magicast@0.5.5)(oxc-parser@0.159.0)(rolldown@1.6.0)(supports-color@8.1.1)(typescript@5.9.3)(vite@8.4.6)(vue@3.5.48(typescript@5.9.3))(yup@1.7.1)(zod@3.25.76)':
+  '@nuxt/ui@3.3.7(@babel/parser@7.29.21)(change-case@5.4.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(embla-carousel@8.6.0)(giget@3.3.2)(jiti@2.7.0)(magicast@0.5.5)(oxc-parser@0.159.0)(rolldown@1.6.0)(supports-color@8.1.1)(typescript@5.9.3)(vite@8.4.6)(vue@3.5.48(typescript@5.9.3))(yup@1.7.1)(zod@4.6.7)':
     dependencies:
       '@iconify/vue': 5.0.6(vue@3.5.48(typescript@5.9.3))
       '@internationalized/date': 3.12.4
@@ -8145,7 +8142,7 @@ snapshots:
       vue-component-type-helpers: 3.4.5
     optionalDependencies:
       yup: 1.7.1
-      zod: 3.25.76
+      zod: 4.6.7
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -13432,7 +13429,5 @@ snapshots:
       compress-commons: 7.0.1
       normalize-path: 3.0.0
       readable-stream: 4.8.0
-
-  zod@3.25.76: {}
 
   zod@4.6.7: {}
