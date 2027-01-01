@@ -27,6 +27,7 @@ const end = DateTime.fromISO(props.shiftOccurence.end, {
   zone: "utc",
 });
 const submitLoading = ref(false);
+const confirmRegular = ref(false);
 const isRegular = shift.shifts_is_regular;
 const isPast = new Date(props.shiftOccurence.start) < new Date();
 
@@ -49,6 +50,10 @@ const assignmentPossible = checkAssignmentPossible();
 
 function closeModal() {
   isOpen.value = false;
+}
+
+function toggleConfirmRegular() {
+  confirmRegular.value = !confirmRegular.value;
 }
 
 async function postAssignment(regular = false) {
@@ -165,7 +170,39 @@ async function postAssignmentInner(regular: boolean) {
         <!-- eslint-enable -->
 
         <div class="flex flex-col gap-2">
-          <div v-if="assignmentPossible" class="flex flex-col gap-2">
+          <div
+            v-if="assignmentPossible && confirmRegular"
+            class="flex flex-col gap-2"
+          >
+            <p class="font-bold">
+              {{
+                t(
+                  "Do you really want to sign up for this shift regularly? You will be assigned to it every four weeks from now on.",
+                )
+              }}
+            </p>
+            <UButton
+              class="w-full"
+              size="lg"
+              color="green"
+              icon="i-heroicons-check"
+              :loading="submitLoading"
+              @click="postAssignment(true)"
+            >
+              {{ t("Yes, sign up every 4 weeks") }}
+            </UButton>
+            <UButton
+              class="w-full"
+              size="lg"
+              color="gray"
+              icon="i-heroicons-arrow-left"
+              :disabled="submitLoading"
+              @click="toggleConfirmRegular"
+            >
+              {{ t("Back") }}
+            </UButton>
+          </div>
+          <div v-else-if="assignmentPossible" class="flex flex-col gap-2">
             <UButton
               class="w-full"
               size="lg"
@@ -182,8 +219,8 @@ async function postAssignmentInner(regular: boolean) {
               class="w-full"
               size="lg"
               icon="i-heroicons-arrow-path"
-              :loading="submitLoading"
-              @click="postAssignment(true)"
+              :disabled="submitLoading"
+              @click="toggleConfirmRegular"
             >
               {{ t("Sign up regularly, every 4 weeks") }}
             </UButton>
@@ -226,4 +263,7 @@ de:
   Cancel: "Abbrechen"
   "Sign up regularly, every 4 weeks": "Regelmäßig anmelden, alle 4 Wochen"
   "Shift repeats every four weeks": "Schicht wiederholt sich alle vier Wochen"
+  "Do you really want to sign up for this shift regularly? You will be assigned to it every four weeks from now on.": "Möchtest du dich wirklich regelmäßig für diese Schicht anmelden? Du wirst ihr ab dann alle vier Wochen zugeteilt."
+  "Yes, sign up every 4 weeks": "Ja, alle 4 Wochen anmelden"
+  Back: "Zurück"
 </i18n>
